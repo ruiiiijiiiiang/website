@@ -57,6 +57,7 @@ fn main() {
 
         let app = Router::new()
             .serve_dioxus_application(config, App)
+            .route(backend::RESUME_URL, backend::resume_download())
             .layer(SetResponseHeaderLayer::overriding(
                 axum::http::header::CACHE_CONTROL,
                 |response: &axum::response::Response| {

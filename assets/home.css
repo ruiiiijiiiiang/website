@@ -186,3 +186,9 @@
   font-size: 0.78rem;
   margin: 1rem 0 0;
 }
+
+.home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}

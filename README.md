@@ -16,3 +16,5 @@ This is a full-stack Rust web application that runs as a WASM client in the brow
 ## Reference only
 
 This project is shared for reference only; it is not intended to be deployed directly in another environment. Blog content is managed out-of-band as `.md` files read from the server's filesystem at runtime, and the setup is tailored to my personal infrastructure.
+
+The optional résumé is also managed out-of-band. Place `resume.pdf` in the server's working directory (`/var/lib/website` on the production host), or in the repository root for debug builds. The home footer shows the download link when the running server can read the file. Adding, replacing, or removing the PDF takes effect on the next page load without a rebuild or restart.

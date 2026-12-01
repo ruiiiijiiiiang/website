@@ -6,7 +6,7 @@ edition = "2024"
 
 [dependencies]
 chrono = { version = "0.4", features = ["serde"] }
-comrak = { version = "0.59", features = ["syntect"], optional = true }
+comrak = { version = "1.2", features = ["syntect"], optional = true }
 dioxus = { version = "0.7", features = ["router", "fullstack"] }
 dioxus-free-icons = { version = "0.10", features = [
   "bootstrap",
@@ -24,7 +24,7 @@ tokio = { version = "1", features = [
   "rt-multi-thread",
   "macros",
 ], default-features = false, optional = true }
-tower-http = { version = "0.7", features = ["set-header"] }
+tower-http = { version = "0.7", features = ["fs", "set-header"], optional = true }
 wasm-bindgen = "=0.2.114"
 web-sys = { version = "0.3.91", features = [
   "Window",
@@ -46,4 +46,5 @@ server = [
   "dep:scraper",
   "dep:syntect",
   "dep:tokio",
+  "dep:tower-http",
 ]

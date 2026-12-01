@@ -2,5 +2,6 @@
 **/*.rs.bk
 /result
 /blog
+/resume.pdf
 .direnv
 .codebase-memory

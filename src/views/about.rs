@@ -70,7 +70,7 @@ const EDUCATION: &[Education] = &[
     Education {
         institution: "Houston City College",
         degree: "Associate of Applied Science in Cybersecurity",
-        dates: "01/2025 — Present",
+        dates: "01/2025 — 12/2026",
     },
     Education {
         institution: "Emory University",

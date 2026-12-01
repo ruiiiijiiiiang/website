@@ -1,13 +1,23 @@
 use dioxus::prelude::*;
 use dioxus_free_icons::Icon;
-use dioxus_free_icons::icons::fa_solid_icons::FaEnvelope;
+use dioxus_free_icons::icons::fa_solid_icons::{FaEnvelope, FaFileArrowDown};
 
-use crate::components::FastfetchCard;
+use crate::{
+    backend::{RESUME_URL, resume_available},
+    components::FastfetchCard,
+};
 
 const HOME_CSS: Asset = asset!("../../assets/home.css");
 
 #[component]
 pub fn Home() -> Element {
+    let mut show_resume = use_signal(|| false);
+    use_effect(move || {
+        spawn(async move {
+            show_resume.set(resume_available().await.unwrap_or(false));
+        });
+    });
+
     rsx! {
         document::Link { rel: "stylesheet", href: HOME_CSS }
         document::Title { "Rui's Personal Website" }
@@ -53,17 +63,25 @@ pub fn Home() -> Element {
 
         hr { }
 
-        footer {
+        footer { class: "home-footer",
             a {
                 href: "mailto:me@ruijiang.me",
                 target: "_blank",
                 "aria-label": "link to email",
                 "data-tooltip": "Email",
                 "data-placement": "bottom",
-                Icon {
-                    icon: FaEnvelope
-                }
+                span { "aria-hidden": "true", Icon { icon: FaEnvelope } }
                 " me@ruijiang.me"
+            }
+            if show_resume() {
+                a {
+                    href: RESUME_URL,
+                    "aria-label": "link to resume",
+                    "data-tooltip": "Download Résumé",
+                    "data-placement": "bottom",
+                    span { "aria-hidden": "true", Icon { icon: FaFileArrowDown } }
+                    " Résumé (PDF)"
+                }
             }
         }
     }
