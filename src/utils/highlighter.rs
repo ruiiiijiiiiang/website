@@ -1,6 +1,6 @@
-use comrak::adapters::SyntaxHighlighterAdapter;
+use comrak::adapters::{SyntaxHighlightMeta, SyntaxHighlighterAdapter};
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 use syntect::easy::HighlightLines;
 use syntect::highlighting::{Theme, ThemeSet};
@@ -93,25 +93,13 @@ impl SyntaxHighlighterAdapter for CustomHighlighter {
     fn write_highlighted(
         &self,
         output: &mut dyn Write,
-        lang: Option<&str>,
-        code: &str,
+        highlight: &SyntaxHighlightMeta<'_>,
     ) -> fmt::Result {
-        let mut real_lang = "plain";
-        let mut filename: Option<&str> = None;
-        let mut branch = "main";
-
-        if let Some(l) = lang {
-            let parts: Vec<&str> = l.split(':').collect();
-            if !parts.is_empty() {
-                real_lang = parts[0];
-            }
-            if parts.len() > 1 {
-                filename = Some(parts[1]);
-            }
-            if parts.len() > 2 {
-                branch = parts[2];
-            }
-        }
+        let mut parts = highlight.lang.split(':');
+        let real_lang = parts.next().unwrap_or_default();
+        let filename = parts.next();
+        let branch = parts.next().unwrap_or("main");
+        let code = highlight.code;
 
         if let Some(fname) = filename {
             let file_icon = match real_lang {
@@ -211,7 +199,8 @@ impl SyntaxHighlighterAdapter for CustomHighlighter {
     fn write_pre_tag(
         &self,
         output: &mut dyn Write,
-        mut attributes: HashMap<&'static str, Cow<'_, str>>,
+        _highlight: &SyntaxHighlightMeta<'_>,
+        mut attributes: BTreeMap<&str, Cow<'_, str>>,
     ) -> fmt::Result {
         let bg = self
             .theme
@@ -231,7 +220,8 @@ impl SyntaxHighlighterAdapter for CustomHighlighter {
     fn write_code_tag(
         &self,
         output: &mut dyn Write,
-        attributes: HashMap<&'static str, Cow<'_, str>>,
+        _highlight: &SyntaxHighlightMeta<'_>,
+        attributes: BTreeMap<&str, Cow<'_, str>>,
     ) -> fmt::Result {
         comrak::html::write_opening_tag(output, "code", attributes)
     }
