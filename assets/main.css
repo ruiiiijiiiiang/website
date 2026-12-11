@@ -149,6 +149,42 @@ body::before {
   opacity: 0.15;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    /* Enter both values as seconds without units. Keep the sweep within the interval. */
+    --crt-refresh-interval: 3;
+    --crt-refresh-sweep: 1;
+    --crt-refresh-start: calc(
+      100% - 100% * var(--crt-refresh-sweep) / var(--crt-refresh-interval)
+    );
+
+    content: "";
+    position: fixed;
+    inset: -12vh 0 auto;
+    height: 12vh;
+    background: linear-gradient(transparent, black, transparent);
+    opacity: 0.075;
+    z-index: 9999;
+    pointer-events: none;
+    animation: crt-refresh calc(var(--crt-refresh-interval) * 1s) infinite;
+    animation-timing-function: linear(0 0% var(--crt-refresh-start), 1);
+  }
+
+  [data-theme="light"] body::after {
+    opacity: 0.012;
+  }
+
+  @keyframes crt-refresh {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(112vh);
+    }
+  }
+}
+
 h1::before {
   content: "$ ";
   font-weight: bold;

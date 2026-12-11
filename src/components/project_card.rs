@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_free_icons::Icon;
 use dioxus_free_icons::icons::fa_brands_icons::FaGithub;
-use dioxus_free_icons::icons::fa_solid_icons::FaFileImage;
 
 use crate::models::{PreviewKind, PreviewSource, Project};
 
@@ -15,18 +14,13 @@ pub fn ProjectCard(project: Project) -> Element {
                 (dark.to_string(), "project-preview-theme-dark"),
             ],
         };
-        let (label, class) = match preview.kind {
-            PreviewKind::Terminal => ("Terminal UI preview", "project-preview project-preview-tui"),
-            PreviewKind::Architecture => (
-                "Architecture preview",
-                "project-preview project-preview-diagram",
-            ),
-            PreviewKind::Workflow => (
-                "Workflow preview",
-                "project-preview project-preview-diagram",
-            ),
+        let class = match preview.kind {
+            PreviewKind::Terminal => "project-preview project-preview-tui",
+            PreviewKind::Architecture | PreviewKind::Workflow => {
+                "project-preview project-preview-diagram"
+            }
         };
-        (preview, images, label, class)
+        (preview, images, class)
     });
 
     rsx! {
@@ -55,25 +49,13 @@ pub fn ProjectCard(project: Project) -> Element {
                         }
                     }
                 }
-                if let Some((preview, preview_images, preview_label, preview_class)) = &preview {
-                    details {
-                        class: "cli-details",
-                        summary {
-                            Icon {
-                                icon: FaFileImage,
-                                width: 16,
-                                height: 16,
-                                class: "folder-icon",
-                            }
-                            "{preview_label}"
-                        }
-                        for (preview_url, theme_class) in preview_images {
-                            figure { class: "{preview_class} {theme_class}",
-                                img {
-                                    src: "{preview_url}",
-                                    alt: "{preview.alt}",
-                                    loading: "lazy",
-                                }
+                if let Some((preview, preview_images, preview_class)) = &preview {
+                    for (preview_url, theme_class) in preview_images {
+                        figure { class: "{preview_class} {theme_class}",
+                            img {
+                                src: "{preview_url}",
+                                alt: "{preview.alt}",
+                                loading: "lazy",
                             }
                         }
                     }

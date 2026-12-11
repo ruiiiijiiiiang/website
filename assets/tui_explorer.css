@@ -107,28 +107,6 @@ button.tui-explorer-entry:focus-visible {
   margin: 0;
 }
 
-.tui-explorer-status {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  border-top: 1px solid var(--pico-muted-border-color);
-  padding: 0.4rem 0.75rem;
-  color: var(--pico-muted-color);
-  font-size: 0.7rem;
-}
-
-.tui-explorer-position {
-  color: var(--pico-primary);
-}
-
-.tui-explorer-hint kbd {
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font-size: inherit;
-}
-
 @media (max-width: 767px) {
   .tui-explorer-panes {
     grid-template-columns: minmax(0, 1fr);

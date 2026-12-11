@@ -8,6 +8,20 @@
   --nixos-c2: #244996;
 }
 
+/* Fastfetch timing. Delays start when the corresponding element is rendered. */
+.fastfetch-container {
+  --fastfetch-typing-duration: 1.5s;
+  --fastfetch-reveal-delay: var(--fastfetch-typing-duration);
+  --fastfetch-reveal-duration: 2.5s;
+  --fastfetch-meter-delay: calc(
+    var(--fastfetch-reveal-delay) + var(--fastfetch-reveal-duration)
+  );
+  --fastfetch-meter-duration: 1s;
+  --fastfetch-spinner-delay: calc(var(--fastfetch-typing-duration) + 150ms);
+  --fastfetch-spinner-cycle: 1s;
+  --fastfetch-cursor-cycle: 1s;
+}
+
 @keyframes blink {
   0%,
   100% {
@@ -21,7 +35,6 @@
 .terminal-cursor::after {
   content: "▋";
   color: var(--pico-primary);
-  animation: blink 1s infinite;
   margin-bottom: 0.5rem;
   margin-left: 0.25rem;
   display: inline-block;
@@ -34,6 +47,10 @@
   margin-bottom: 1.5rem;
   line-height: 1.5;
   user-select: none;
+}
+
+.terminal-cursor[data-idle] {
+  visibility: var(--fastfetch-command-cursor-visibility, hidden);
 }
 
 .prompt-segment {
@@ -74,13 +91,135 @@
   margin-right: 0.35rem;
 }
 
+.fastfetch-output {
+  /* The large ASCII logo is 20 lines at 0.8rem × 1.15. */
+  --fastfetch-output-min-height: 18.4rem;
+  min-block-size: var(--fastfetch-output-min-height);
+  margin-top: 2rem;
+  visibility: var(--fastfetch-output-visibility, visible);
+}
+
 .fastfetch-layout {
   display: flex;
-  margin-top: 2rem;
+  min-block-size: var(--fastfetch-output-min-height);
   gap: 1.5rem;
   align-items: center;
   justify-content: center;
   overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fastfetch-container {
+    animation: fastfetch-typing-phase var(--fastfetch-typing-duration);
+  }
+
+  .prompt-cmd {
+    display: inline-flex;
+    overflow: clip;
+    white-space: nowrap;
+    animation: fastfetch-type-command var(--fastfetch-typing-duration)
+      steps(9, end);
+  }
+
+  .terminal-cursor::after {
+    animation: blink var(--fastfetch-cursor-cycle) infinite;
+  }
+
+  .terminal-cursor[data-idle]::after {
+    animation: none;
+  }
+
+  .fastfetch-layout {
+    animation: fastfetch-reveal var(--fastfetch-reveal-duration) linear
+      var(--fastfetch-reveal-delay) backwards;
+  }
+
+  .fastfetch-bar {
+    /* Each bar contains 15 Braille cells. */
+    animation: fastfetch-meter-reveal var(--fastfetch-meter-duration)
+      steps(15, end) var(--fastfetch-meter-delay) backwards;
+  }
+
+  .fastfetch-spinner {
+    display: inline-block;
+    inline-size: 1ch;
+    margin-inline-end: 0.5ch;
+  }
+
+  .fastfetch-spinner::before {
+    content: "⠋";
+    opacity: 0;
+    animation: fastfetch-spin var(--fastfetch-spinner-cycle) step-end
+      var(--fastfetch-spinner-delay) infinite;
+  }
+
+  @keyframes fastfetch-type-command {
+    from {
+      inline-size: 0;
+    }
+
+    to {
+      inline-size: 9ch;
+    }
+  }
+
+  @keyframes fastfetch-typing-phase {
+    from,
+    to {
+      --fastfetch-output-visibility: hidden;
+      --fastfetch-command-cursor-visibility: visible;
+    }
+  }
+
+  @keyframes fastfetch-reveal {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes fastfetch-meter-reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes fastfetch-spin {
+    0%,
+    100% {
+      content: "⠋";
+      opacity: 1;
+    }
+
+    12.5% {
+      content: "⠙";
+    }
+    25% {
+      content: "⠹";
+    }
+    37.5% {
+      content: "⠸";
+    }
+    50% {
+      content: "⠼";
+    }
+    62.5% {
+      content: "⠴";
+    }
+    75% {
+      content: "⠦";
+    }
+    87.5% {
+      content: "⠧";
+    }
+  }
 }
 
 .fastfetch-logo {
@@ -150,7 +289,23 @@
   color: var(--pico-color);
 }
 
+.fastfetch-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.fastfetch-bar {
+  white-space: nowrap;
+}
+
 @media (max-width: 992px) {
+  .fastfetch-output {
+    /* Ten stat rows at 0.88rem × 1.5, plus nine 0.35rem gaps. */
+    --fastfetch-output-min-height: 16.35rem;
+  }
+
   .fastfetch-logo-large {
     display: none;
   }
@@ -160,6 +315,13 @@
 }
 
 @media (max-width: 768px) {
+  .fastfetch-output {
+    /* The stat rows, 13 compact logo lines, and the gap between them. */
+    --fastfetch-output-min-height: calc(
+      16.35rem + 13 * 0.75rem * 1.15 + 1.5rem
+    );
+  }
+
   .fastfetch-layout {
     flex-direction: column;
     gap: 1.5rem;
@@ -176,7 +338,6 @@
 .fastfetch-loading {
   font-family: var(--font-mono) !important;
   color: var(--pico-muted-color);
-  margin-top: 2rem;
   font-size: 0.9rem;
 }
 
